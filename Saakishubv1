@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>saakihub</title>
+<style>
+  :root {
+    --bg: #09070f;
+    --panel: #120e1c;
+    --panel-2: #181326;
+    --border: #2a2140;
+    --text: #f3effc;
+    --muted: #9e93b8;
+    --purple: #8b5cf6;
+    --purple-bright: #a855f7;
+    --red: #ef4444;
+    --red-dark: #dc2626;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 1.35;
+    padding: 8px;
+  }
+
+  .app-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  header.topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #0e0a17;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.2px;
+  }
+
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple-bright), var(--red));
+  }
+
+  .brand-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    color: #d8c7ff;
+  }
+
+  .lang-quick {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .lang-quick select {
+    width: auto;
+    padding: 4px 7px;
+    font-size: 11px;
+  }
+
+  nav.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .tab-btn {
+    flex: 1 1 auto;
+    text-align: center;
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tab-btn:hover, .tab-btn:focus-visible {
+    color: var(--text);
+    border-color: var(--purple);
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--purple), var(--red-dark));
+    color: #fff;
+    border-color: transparent;
+  }
+
+  main.content {
+    padding: 10px;
+  }
+
+  .view {
+    display: none;
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 8px;
+  }
+
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .grid-overlays {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  @media (max-width: 680px) {
+    body {
+      padding: 6px;
+    }
+    .grid-2, .grid-cards, .grid-overlays {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px;
+  }
+
+  .card-banner {
+    height: 28px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    font-weight: 700;
+    font-size: 10.5px;
+    background: linear-gradient(90deg, rgba(139, 92, 246, 0.28), rgba(239, 68, 68, 0.25));
+    border: 1px solid rgba(168, 85, 247, 0.35);
+  }
+
+  .card h3 {
+    font-size: 13.5px;
+    margin-bottom: 3px;
+  }
+
+  .card p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 7px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn:hover {
+    background: var(--purple-bright);
+  }
+
+  .btn-red {
+    background: var(--red-dark);
+  }
+
+  .btn-red:hover {
+    background: var(--red);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--purple);
+    background: rgba(139, 92, 246, 0.12);
+  }
+
+  .btn-sm {
+    padding: 7px 10px;
+    font-size: 11.5px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: #0d0916;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 8px;
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--purple-bright);
+  }
+
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+
+  .field {
+    margin-bottom: 7px;
+  }
+
+  .version-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 290px;
+    overflow-y: auto;
+    margin-top: 7px;
+  }
+
+  .version-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 6px;
+    background: #0e0a17;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .version-item:hover {
+    border-color: var(--purple);
+  }
+
+  .version-item.selected {
+    border-color: var(--red);
+    background: rgba(239, 68, 68, 0.12);
+  }
+
+  .v-edition {
+    font-weight: 700;
+    font-size: 12.5px;
+    color: #fff;
+  }
+
+  .v-num {
+    font-size: 11px;
+    color: #c4b5fd;
+  }
+
+  .pill {
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .pill.fav {
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.14);
+  }
+
+  .mode-group {
+    display: flex;
+    gap: 6px;
+    margin: 6px 0 8px;
+  }
+
+  .mode-btn {
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #0d0916;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .mode-btn.active-orig {
+    border-color: var(--purple-bright);
+    background: rgba(139, 92, 246, 0.22);
+    color: #fff;
+  }
+
+  .mode-btn.active-treino {
+    border-color: var(--red);
+    background: rgba(239, 68, 68, 0.22);
+    color: #fff;
+  }
+
+  .overlay-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+
+  .status-badge {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .status-on {
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.4);
+  }
+
+  .status-off {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: #271f3b;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 2px;
+    bottom: 2px;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider {
+    background: var(--purple);
+    border-color: var(--purple-bright);
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(16px);
+  }
+
+  .nocoin-box {
+    margin-top: 8px;
+    padding: 8px;
+    border-radius: 6px;
+    background: #0d0916;
+    border: 1px solid var(--border);
+  }
+
+  .timer-readout {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    margin: 4px 0 6px;
+  }
+
+  .timer-status {
+    font-size: 11px;
+    font-weight: 700;
+    color: #c4b5fd;
+  }
+
+  .timer-status.stopped {
+    color: #fca5a5;
+  }
+
+  .subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+
+  .subtabs .tab-btn {
+    flex: 1 1 auto;
+  }
+
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 6px;
+  }
+
+  .rank-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 6px;
+    background: #0e0a17;
+    border: 1px solid var(--border);
+  }
+
+  .export-box {
+    margin-top: 8px;
+  }
+
+  .export-box textarea {
+    min-height: 110px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    margin-top: 6px;
+  }
+
+  .toast {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: #d8c7ff;
+    min-height: 16px;
+  }
+
+  .muted {
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 680px) {
+    .lang-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .lang-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 6px;
+    background: #0e0a17;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    touch-action: manipulation;
+  }
+
+  .lang-chip.active {
+    border-color: var(--purple-bright);
+    background: rgba(139, 92, 246, 0.22);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>saakihub</span>
+      <span class="brand-tag">MOBILE + PC</span>
+    </div>
+    <div class="lang-quick">
+      <select id="headerLangSelect" aria-label="Idioma"></select>
+    </div>
+    <nav class="tabs" id="mainTabs">
+      <button type="button" class="tab-btn active" data-tab="home" data-i18n="tab_home">Home</button>
+      <button type="button" class="tab-btn" data-tab="subwaysurfers" data-i18n="tab_ss">Subway Surfers</button>
+      <button type="button" class="tab-btn" data-tab="overlays" data-i18n="tab_overlays">Config &amp; Overlays</button>
+      <button type="button" class="tab-btn" data-tab="rank" data-i18n="tab_rank">Rank</button>
+      <button type="button" class="tab-btn" data-tab="editor" data-i18n="tab_editor">Editor</button>
+    </nav>
+  </header>
+
+  <main class="content">
+    <!-- HOME -->
+    <section class="view active" id="view-home">
+      <div class="grid-cards" id="homeCardsContainer">
+        <div class="card">
+          <div class="card-banner"><span>VERSÕES</span><span class="muted">saakihub</span></div>
+          <h3>Catálogo Subway Surfers</h3>
+          <p>Acesse edições salvas, alterne entre Original e Treino e abra o link direto.</p>
+          <button type="button" class="btn btn-sm" data-goto="subwaysurfers">Abrir Versões</button>
+        </div>
+        <div class="card">
+          <div class="card-banner"><span>MÓDULOS</span><span class="muted">saakihub</span></div>
+          <h3>Config &amp; Overlays</h3>
+          <p>Idiomas, contador de FPS, overlay de teclas, D-PAD mobile e cronômetro No Coin.</p>
+          <button type="button" class="btn btn-sm" data-goto="overlays">Configurar</button>
+        </div>
+        <div class="card">
+          <div class="card-banner"><span>RECORDS</span><span class="muted">saakihub</span></div>
+          <h3>Rank de Runs</h3>
+          <p>Registre e gerencie suas melhores marcas em runs Originais e de Treino.</p>
+          <button type="button" class="btn btn-sm" data-goto="rank">Ver Rank</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUBWAY SURFERS -->
+    <section class="view" id="view-subwaysurfers">
+      <div class="grid-2">
+        <div class="card">
+          <label for="versionSearch" data-i18n="search_label">Buscar edição ou versão</label>
+          <input type="text" id="versionSearch" placeholder="Ex: Bangkok, Londres, v1.102.0..." />
+          <div class="version-list" id="versionList"></div>
+        </div>
+        <div class="card" id="versionDetail"></div>
+      </div>
+    </section>
+
+    <!-- CONFIG & OVERLAYS -->
+    <section class="view" id="view-overlays">
+      <div class="card" style="margin-bottom:8px;">
+        <div class="overlay-top">
+          <div>
+            <h3 data-i18n="lang_title">Idioma do Hub</h3>
+            <div class="muted" data-i18n="lang_desc">Escolha qualquer idioma para traduzir a interface do saakihub.</div>
+          </div>
+          <span class="pill" id="activeLangBadge">PT-BR</span>
+        </div>
+        <div class="field" style="margin-top:6px; margin-bottom:4px;">
+          <input type="text" id="langSearchInput" placeholder="Buscar idioma... (Ex: English, Español, Русский, 日本語, Français)" />
+        </div>
+        <div class="lang-grid" id="langGridContainer"></div>
+      </div>
+      <div class="grid-overlays" id="overlaysContainer"></div>
+    </section>
+
+    <!-- RANK -->
+    <section class="view" id="view-rank">
+      <div class="grid-2">
+        <div class="card">
+          <h3 data-i18n="rank_add_title">Registrar Run</h3>
+          <p data-i18n="rank_add_desc">Salve seus tempos e pontuações locais no navegador.</p>
+          <form id="rankForm">
+            <div class="field">
+              <label for="rankEdition" data-i18n="rank_edition_lbl">Edição / Mapa</label>
+              <input type="text" id="rankEdition" placeholder="Ex: Londres" required />
+            </div>
+            <div class="field">
+              <label for="rankMode" data-i18n="rank_mode_lbl">Modo</label>
+              <select id="rankMode">
+                <option value="Original">Original</option>
+                <option value="Treino">Treino</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rankTime" data-i18n="rank_mark_lbl">Tempo / Marca</label>
+              <input type="text" id="rankTime" placeholder="Ex: 02:45.80 ou 1.250.000" required />
+            </div>
+            <button type="submit" class="btn" data-i18n="rank_save_btn">Salvar Run</button>
+          </form>
+        </div>
+        <div class="card">
+          <h3 data-i18n="rank_list_title">Runs Registradas</h3>
+          <p data-i18n="rank_list_desc">Histórico local salvo no dispositivo.</p>
+          <div class="rank-list" id="rankList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITOR -->
+    <section class="view" id="view-editor">
+      <div class="subtabs" id="editorSubtabs">
+        <button type="button" class="tab-btn active" data-subtab="versions" data-i18n="tab_ss">Subway Surfers</button>
+        <button type="button" class="tab-btn" data-subtab="home" data-i18n="tab_home">Home</button>
+        <button type="button" class="tab-btn" data-subtab="overlays">Overlays</button>
+      </div>
+      <div id="editorBody"></div>
+      <div class="export-box card">
+        <div class="overlay-top">
+          <div>
+            <strong data-i18n="export_title">Exportar Single-File HTML</strong>
+            <div class="muted" data-i18n="export_desc">Atualiza INITIAL_DATA no código completo para salvar em index.html.</div>
+          </div>
+          <div class="row-actions" style="margin-top:0;">
+            <button type="button" class="btn btn-sm" id="btnGenerateHtml" data-i18n="btn_gen_html">Gerar HTML</button>
+            <button type="button" class="btn btn-red btn-sm" id="btnCopyHtml" data-i18n="btn_copy_html">Copiar HTML</button>
+          </div>
+        </div>
+        <textarea id="exportedHtmlOutput" placeholder="Clique em 'Gerar HTML' para montar o código atualizado com o seu INITIAL_DATA..."></textarea>
+        <div class="toast" id="editorToast"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script id="initial-data-script">
+const INITIAL_DATA = {
+  lang: "pt-BR",
+  homeCards: [
+    {
+      id: "hc-1",
+      badge: "VERSÕES",
+      title: "Catálogo Subway Surfers",
+      description: "Acesse edições salvas, alterne entre Original e Treino e abra o link direto.",
+      actionLabel: "Abrir Versões",
+      targetTab: "subwaysurfers"
+    },
+    {
+      id: "hc-2",
+      badge: "MÓDULOS",
+      title: "Config & Overlays",
+      description: "Idiomas, contador de FPS, overlay de teclas, D-PAD mobile e cronômetro No Coin.",
+      actionLabel: "Configurar",
+      targetTab: "overlays"
+    },
+    {
+      id: "hc-3",
+      badge: "RECORDS",
+      title: "Rank de Runs",
+      description: "Registre e gerencie suas melhores marcas em runs Originais e de Treino.",
+      actionLabel: "Ver Rank",
+      targetTab: "rank"
+    }
+  ],
+  versions: [
+    {
+      id: "v-11020",
+      editionName: "Bangkok",
+      version: "v1.102.0",
+      url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-102-0-release/subway-surfers-1-102-0-android-apk-download/",
+      mode: "Original",
+      favorite: true
+    },
+    {
+      id: "v-11010",
+      editionName: "Zurique",
+      version: "v1.101.0",
+      url: "https://www.apkmirror.com/apk/sybo-games-2/subwaysurfers/subwaysurfers-1-101-0-release/subway-surfers-1-101-0-android-apk-download/",
+      mode: "Original",
+      favorite: false
+    },
+    {
+      id: "v-11000",
+      editionName: "São Francisco",
+      version: "v1.100.0",
+      url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-100-0-release/subway-surfers-1-100-0-android-apk-download/",
+      mode: "Original",
+      favorite: false
+    },
+    {
+      id: "v-1990",
+      editionName: "Veneza",
+      version: "v1.99.0",
+      url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-99-0-release/subway-surfers-1-99-0-android-apk-download/",
+      mode: "Original",
+      favorite: false
+    },
+    {
+      id: "v-1980",
+      editionName: "Atlanta",
+      version: "v1.98.0",
+      url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-98-0-release/subway-surfers-1-98-0-android-apk-download/",
+      mode: "Original",
+      favorite: false
+    },
+    {
+      id: "v-1961",
+      editionName: "Londres",
+      version: "v1.96.1",
+      url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-96-1-release/subway-surfers-1-96-1-android-apk-download/",
+      mode: "Original",
+      favorite: true
+    },
+    {
+      id: "v-1860",
+      editionName: "Buenos Aires",
+      version: "v1.86.0",
+      url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-86-0-release/subway-surfers-1-86-0-android-apk-download/",
+      mode: "Original",
+      favorite: false
+    }
+  ],
+  overlays: [
+    {
+      id: "ov-fps",
+      name: "Contador de FPS",
+      enabled: true,
+      configLabel: "Posição",
+      configValue: "Topo Esquerdo"
+    },
+    {
+      id: "ov-keys",
+      name: "Overlay de teclas",
+      enabled: false,
+      configLabel: "Escala",
+      configValue: "100%"
+    },
+    {
+      id: "ov-dpad",
+      name: "Mobile D-PAD",
+      enabled: false,
+      configLabel: "Opacidade",
+      configValue: "75%"
+    },
+    {
+      id: "ov-nocoin",
+      name: "Cronômetro No Coin",
+      enabled: true,
+      configLabel: "Formato",
+      configValue: "MM:SS.ms"
+    }
+  ],
+  runs: []
+};
+</script>
+
+<script>
+(function () {
+  const LANGUAGES = [
+    { code: "pt-BR", label: "Português (Brasil)", short: "PT-BR" },
+    { code: "pt-PT", label: "Português (Portugal)", short: "PT-PT" },
+    { code: "en", label: "English (US/UK
