@@ -548,6 +548,93 @@
     border-color: var(--purple-bright);
     background: rgba(139, 92, 246, 0.22);
   }
+
+  /* Overlays flutuantes */
+  .live-fps {
+    position: fixed;
+    z-index: 9999;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: rgba(14, 10, 23, 0.9);
+    border: 1px solid var(--purple);
+    color: #e9d5ff;
+    font-size: 11px;
+    font-weight: 700;
+    pointer-events: none;
+  }
+
+  .live-fps.top-left { top: 8px; left: 8px; }
+  .live-fps.top-right { top: 8px; right: 8px; }
+  .live-fps.bottom-left { bottom: 8px; left: 8px; }
+  .live-fps.bottom-right { bottom: 8px; right: 8px; }
+
+  .live-keys {
+    position: fixed;
+    bottom: 12px;
+    right: 12px;
+    z-index: 9998;
+    display: grid;
+    grid-template-columns: repeat(3, 34px);
+    gap: 4px;
+    padding: 6px;
+    border-radius: 8px;
+    background: rgba(14, 10, 23, 0.9);
+    border: 1px solid var(--border);
+  }
+
+  .key-box {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    background: #181326;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .key-box.pressed {
+    background: var(--purple);
+    color: #fff;
+    border-color: var(--purple-bright);
+  }
+
+  .live-dpad {
+    position: fixed;
+    bottom: 12px;
+    left: 12px;
+    z-index: 9998;
+    display: grid;
+    grid-template-columns: repeat(3, 38px);
+    gap: 4px;
+    padding: 6px;
+    border-radius: 10px;
+    background: rgba(14, 10, 23, 0.88);
+    border: 1px solid var(--border);
+  }
+
+  .dpad-btn {
+    height: 38px;
+    border-radius: 6px;
+    background: #181326;
+    border: 1px solid var(--border);
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .dpad-btn:active {
+    background: var(--red-dark);
+  }
+
+  .dpad-empty {
+    visibility: hidden;
+  }
 </style>
 </head>
 <body>
@@ -562,44 +649,25 @@
       <select id="headerLangSelect" aria-label="Idioma"></select>
     </div>
     <nav class="tabs" id="mainTabs">
-      <button type="button" class="tab-btn active" data-tab="home" data-i18n="tab_home">Home</button>
-      <button type="button" class="tab-btn" data-tab="subwaysurfers" data-i18n="tab_ss">Subway Surfers</button>
-      <button type="button" class="tab-btn" data-tab="overlays" data-i18n="tab_overlays">Config &amp; Overlays</button>
-      <button type="button" class="tab-btn" data-tab="rank" data-i18n="tab_rank">Rank</button>
-      <button type="button" class="tab-btn" data-tab="editor" data-i18n="tab_editor">Editor</button>
+      <button type="button" class="tab-btn active" data-tab="home">Home</button>
+      <button type="button" class="tab-btn" data-tab="subwaysurfers">Subway Surfers</button>
+      <button type="button" class="tab-btn" data-tab="overlays">Config &amp; Overlays</button>
+      <button type="button" class="tab-btn" data-tab="rank">Rank</button>
+      <button type="button" class="tab-btn" data-tab="editor">Editor</button>
     </nav>
   </header>
 
   <main class="content">
     <!-- HOME -->
     <section class="view active" id="view-home">
-      <div class="grid-cards" id="homeCardsContainer">
-        <div class="card">
-          <div class="card-banner"><span>VERSÕES</span><span class="muted">saakihub</span></div>
-          <h3>Catálogo Subway Surfers</h3>
-          <p>Acesse edições salvas, alterne entre Original e Treino e abra o link direto.</p>
-          <button type="button" class="btn btn-sm" data-goto="subwaysurfers">Abrir Versões</button>
-        </div>
-        <div class="card">
-          <div class="card-banner"><span>MÓDULOS</span><span class="muted">saakihub</span></div>
-          <h3>Config &amp; Overlays</h3>
-          <p>Idiomas, contador de FPS, overlay de teclas, D-PAD mobile e cronômetro No Coin.</p>
-          <button type="button" class="btn btn-sm" data-goto="overlays">Configurar</button>
-        </div>
-        <div class="card">
-          <div class="card-banner"><span>RECORDS</span><span class="muted">saakihub</span></div>
-          <h3>Rank de Runs</h3>
-          <p>Registre e gerencie suas melhores marcas em runs Originais e de Treino.</p>
-          <button type="button" class="btn btn-sm" data-goto="rank">Ver Rank</button>
-        </div>
-      </div>
+      <div class="grid-cards" id="homeCardsContainer"></div>
     </section>
 
     <!-- SUBWAY SURFERS -->
     <section class="view" id="view-subwaysurfers">
       <div class="grid-2">
         <div class="card">
-          <label for="versionSearch" data-i18n="search_label">Buscar edição ou versão</label>
+          <label for="versionSearch">Buscar edição ou versão</label>
           <input type="text" id="versionSearch" placeholder="Ex: Bangkok, Londres, v1.102.0..." />
           <div class="version-list" id="versionList"></div>
         </div>
@@ -612,13 +680,13 @@
       <div class="card" style="margin-bottom:8px;">
         <div class="overlay-top">
           <div>
-            <h3 data-i18n="lang_title">Idioma do Hub</h3>
-            <div class="muted" data-i18n="lang_desc">Escolha qualquer idioma para traduzir a interface do saakihub.</div>
+            <h3>Idioma do Hub</h3>
+            <div class="muted">Escolha um idioma para a interface do saakihub.</div>
           </div>
           <span class="pill" id="activeLangBadge">PT-BR</span>
         </div>
         <div class="field" style="margin-top:6px; margin-bottom:4px;">
-          <input type="text" id="langSearchInput" placeholder="Buscar idioma... (Ex: English, Español, Русский, 日本語, Français)" />
+          <input type="text" id="langSearchInput" placeholder="Buscar idioma... (Ex: English, Español, Français)" />
         </div>
         <div class="lang-grid" id="langGridContainer"></div>
       </div>
@@ -629,30 +697,30 @@
     <section class="view" id="view-rank">
       <div class="grid-2">
         <div class="card">
-          <h3 data-i18n="rank_add_title">Registrar Run</h3>
-          <p data-i18n="rank_add_desc">Salve seus tempos e pontuações locais no navegador.</p>
+          <h3>Registrar Run</h3>
+          <p>Salve seus tempos e pontuações locais no navegador.</p>
           <form id="rankForm">
             <div class="field">
-              <label for="rankEdition" data-i18n="rank_edition_lbl">Edição / Mapa</label>
+              <label for="rankEdition">Edição / Mapa</label>
               <input type="text" id="rankEdition" placeholder="Ex: Londres" required />
             </div>
             <div class="field">
-              <label for="rankMode" data-i18n="rank_mode_lbl">Modo</label>
+              <label for="rankMode">Modo</label>
               <select id="rankMode">
                 <option value="Original">Original</option>
                 <option value="Treino">Treino</option>
               </select>
             </div>
             <div class="field">
-              <label for="rankTime" data-i18n="rank_mark_lbl">Tempo / Marca</label>
+              <label for="rankTime">Tempo / Marca</label>
               <input type="text" id="rankTime" placeholder="Ex: 02:45.80 ou 1.250.000" required />
             </div>
-            <button type="submit" class="btn" data-i18n="rank_save_btn">Salvar Run</button>
+            <button type="submit" class="btn">Salvar Run</button>
           </form>
         </div>
         <div class="card">
-          <h3 data-i18n="rank_list_title">Runs Registradas</h3>
-          <p data-i18n="rank_list_desc">Histórico local salvo no dispositivo.</p>
+          <h3>Runs Registradas</h3>
+          <p>Histórico local salvo no dispositivo.</p>
           <div class="rank-list" id="rankList"></div>
         </div>
       </div>
@@ -661,20 +729,20 @@
     <!-- EDITOR -->
     <section class="view" id="view-editor">
       <div class="subtabs" id="editorSubtabs">
-        <button type="button" class="tab-btn active" data-subtab="versions" data-i18n="tab_ss">Subway Surfers</button>
-        <button type="button" class="tab-btn" data-subtab="home" data-i18n="tab_home">Home</button>
+        <button type="button" class="tab-btn active" data-subtab="versions">Subway Surfers</button>
+        <button type="button" class="tab-btn" data-subtab="home">Home</button>
         <button type="button" class="tab-btn" data-subtab="overlays">Overlays</button>
       </div>
       <div id="editorBody"></div>
       <div class="export-box card">
         <div class="overlay-top">
           <div>
-            <strong data-i18n="export_title">Exportar Single-File HTML</strong>
-            <div class="muted" data-i18n="export_desc">Atualiza INITIAL_DATA no código completo para salvar em index.html.</div>
+            <strong>Exportar Single-File HTML</strong>
+            <div class="muted">Atualiza INITIAL_DATA no código completo para salvar em index.html.</div>
           </div>
           <div class="row-actions" style="margin-top:0;">
-            <button type="button" class="btn btn-sm" id="btnGenerateHtml" data-i18n="btn_gen_html">Gerar HTML</button>
-            <button type="button" class="btn btn-red btn-sm" id="btnCopyHtml" data-i18n="btn_copy_html">Copiar HTML</button>
+            <button type="button" class="btn btn-sm" id="btnGenerateHtml">Gerar HTML</button>
+            <button type="button" class="btn btn-red btn-sm" id="btnCopyHtml">Copiar HTML</button>
           </div>
         </div>
         <textarea id="exportedHtmlOutput" placeholder="Clique em 'Gerar HTML' para montar o código atualizado com o seu INITIAL_DATA..."></textarea>
@@ -683,6 +751,10 @@
     </section>
   </main>
 </div>
+
+<div id="liveFpsEl" class="live-fps top-left" style="display:none;">FPS: --</div>
+<div id="liveKeysEl" class="live-keys" style="display:none;"></div>
+<div id="liveDpadEl" class="live-dpad" style="display:none;"></div>
 
 <script id="initial-data-script">
 const INITIAL_DATA = {
@@ -794,20 +866,4 @@ const INITIAL_DATA = {
       configValue: "75%"
     },
     {
-      id: "ov-nocoin",
-      name: "Cronômetro No Coin",
-      enabled: true,
-      configLabel: "Formato",
-      configValue: "MM:SS.ms"
-    }
-  ],
-  runs: []
-};
-</script>
-
-<script>
-(function () {
-  const LANGUAGES = [
-    { code: "pt-BR", label: "Português (Brasil)", short: "PT-BR" },
-    { code: "pt-PT", label: "Português (Portugal)", short: "PT-PT" },
-    { code: "en", label: "English (US/UK
+      id: "ov-nocoin
