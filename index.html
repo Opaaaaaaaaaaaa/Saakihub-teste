@@ -211,7 +211,7 @@
     margin-bottom: 6px;
   }
 
-  .row-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .rank-list { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; }
   .rank-item {
     display: flex;
@@ -248,7 +248,6 @@
       <span class="brand-dot"></span>
       <span>saakihub</span>
       <span class="brand-tag">MOBILE + PC</span>
-      <button type="button" class="btn btn-red btn-sm" onclick="alert('Botão de teste ok!')">Testar</button>
     </div>
 
     <nav class="tabs" id="mainTabs">
@@ -265,7 +264,7 @@
         <div class="card">
           <div class="card-banner"><span>VERSÕES</span><span class="muted">saakihub</span></div>
           <h3>Catálogo Subway Surfers</h3>
-          <p>Abre as versões salvas e links diretos.</p>
+          <p>Escolha a versão, tente jogar ou abra o link direto.</p>
           <button type="button" class="btn btn-sm" onclick="abrirAba('subwaysurfers')">Abrir Subway Surfers</button>
         </div>
         <div class="card">
@@ -325,13 +324,13 @@ window.onerror = function (msg, url, line) {
 };
 
 var VERSOES = [
-  { id: "1", nome: "Bangkok", ver: "v1.102.0", url: "https://www.apkmirror.com/" },
-  { id: "2", nome: "Zurique", ver: "v1.101.0", url: "https://www.apkmirror.com/" },
-  { id: "3", nome: "São Francisco", ver: "v1.100.0", url: "https://www.apkmirror.com/" },
-  { id: "4", nome: "Veneza", ver: "v1.99.0", url: "https://www.apkmirror.com/" },
-  { id: "5", nome: "Atlanta", ver: "v1.98.0", url: "https://www.apkmirror.com/" },
-  { id: "6", nome: "Londres", ver: "v1.96.1", url: "https://www.apkmirror.com/" },
-  { id: "7", nome: "Buenos Aires", ver: "v1.86.0", url: "https://www.apkmirror.com/" }
+  { id: "1", nome: "Bangkok", ver: "v1.102.0", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-102-0-release/subway-surfers-1-102-0-android-apk-download/" },
+  { id: "2", nome: "Zurique", ver: "v1.101.0", url: "https://www.apkmirror.com/apk/sybo-games-2/subwaysurfers/subwaysurfers-1-101-0-release/subway-surfers-1-101-0-android-apk-download/" },
+  { id: "3", nome: "São Francisco", ver: "v1.100.0", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-100-0-release/subway-surfers-1-100-0-android-apk-download/" },
+  { id: "4", nome: "Veneza", ver: "v1.99.0", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-99-0-release/subway-surfers-1-99-0-android-apk-download/" },
+  { id: "5", nome: "Atlanta", ver: "v1.98.0", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-98-0-release/subway-surfers-1-98-0-android-apk-download/" },
+  { id: "6", nome: "Londres", ver: "v1.96.1", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-96-1-release/subway-surfers-1-96-1-android-apk-download/" },
+  { id: "7", nome: "Buenos Aires", ver: "v1.86.0", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-86-0-release/subway-surfers-1-86-0-android-apk-download/" }
 ];
 
 var OVERLAYS = [
@@ -365,6 +364,20 @@ function escolherVersao(id) {
   desenharVersoes();
 }
 
+function jogarVersao(url) {
+  var toast = document.getElementById("detalheToast");
+  if (toast) toast.textContent = "Tentando abrir Subway Surfers ou link da versão...";
+  var caiuNoLink = false;
+  var start = Date.now();
+  window.location.href = "subwaysurfers://";
+  setTimeout(function () {
+    if (!caiuNoLink && !document.hidden && Date.now() - start >= 800) {
+      caiuNoLink = true;
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+  }, 900);
+}
+
 function desenharVersoes() {
   var campo = document.getElementById("buscaVersao");
   var q = campo ? campo.value.toLowerCase() : "";
@@ -388,9 +401,13 @@ function desenharVersoes() {
   var det = document.getElementById("detalheVersao");
   if (atual) {
     det.innerHTML = '<h3>' + atual.nome + ' (' + atual.ver + ')</h3>' +
-      '<p>Link da versão pronto para abrir.</p>' +
+      '<p>Toque em Jogar para tentar abrir o app ou em Abrir Link para ir direto à página.</p>' +
       '<div class="field"><input type="text" readonly value="' + atual.url + '" /></div>' +
-      '<a class="btn btn-sm" href="' + atual.url + '" target="_blank" rel="noopener noreferrer">Abrir Link</a>';
+      '<div class="row-actions">' +
+        '<button type="button" class="btn btn-red btn-sm" onclick="jogarVersao(\'' + atual.url + '\')">Jogar</button>' +
+        '<a class="btn btn-sm" href="' + atual.url + '" target="_blank" rel="noopener noreferrer">Abrir Link</a>' +
+      '</div>' +
+      '<div class="toast" id="detalheToast"></div>';
   }
 }
 
@@ -491,4 +508,4 @@ desenharRuns();
 </script>
 </body>
   </html>
-  
+          
