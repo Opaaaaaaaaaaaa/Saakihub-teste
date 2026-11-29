@@ -229,6 +229,36 @@
   .toast { margin-top: 6px; font-size: 11.5px; color: #d8c7ff; }
   .timer-readout { font-size: 18px; font-weight: 800; margin: 4px 0 6px; }
 
+  /* Player embutido dentro do site */
+  .game-stage {
+    display: none;
+    margin-top: 10px;
+    background: #08060d;
+    border: 1px solid var(--purple);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .game-stage.open { display: block; }
+
+  .game-stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #140f22;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .game-frame {
+    width: 100%;
+    height: 440px;
+    border: none;
+    display: block;
+    background: #050408;
+  }
+
   #jsErrorBanner {
     display: none;
     margin: 8px;
@@ -249,7 +279,7 @@
     <div class="brand">
       <span class="brand-dot"></span>
       <span>saakihub</span>
-      <span class="brand-tag">v2.1 • PAD + KEY</span>
+      <span class="brand-tag">v2.2 • WEB PLAYER</span>
       <button type="button" class="btn btn-red btn-sm" onclick="jogarAtual()">▶ Jogar</button>
     </div>
     <span class="input-status" id="inputStatus">Teclado: Setas/WASD + Enter | Controle: D-Pad + X/A</span>
@@ -263,12 +293,20 @@
   </header>
 
   <main class="content">
+    <div class="game-stage" id="gameStage">
+      <div class="game-stage-bar">
+        <strong id="gameStageTitle">Rodando no saakihub</strong>
+        <button type="button" class="btn btn-red btn-sm" onclick="fecharJogo()">✕ Fechar Jogo</button>
+      </div>
+      <iframe id="gameFrame" class="game-frame" allowfullscreen></iframe>
+    </div>
+
     <section class="view active" id="view-home">
       <div class="grid-cards">
         <div class="card">
           <div class="card-banner"><span>SUBWAY SURFERS</span><span class="muted">saakihub</span></div>
-          <h3>Entrar no Jogo</h3>
-          <p>Inicia a versão selecionada ou abre o catálogo completo.</p>
+          <h3>Jogar no Hub</h3>
+          <p>Abre o player embutido direto na página para a versão escolhida.</p>
           <div class="row-actions">
             <button type="button" class="btn btn-red btn-sm" onclick="jogarAtual()">▶ Jogar</button>
             <button type="button" class="btn btn-sm" onclick="abrirAba('subwaysurfers')">Versões</button>
@@ -330,14 +368,15 @@ window.onerror = function (msg, url, line) {
   }
 };
 
+// Coloque em embedUrl o link web embutível do jogo/build para cada versão
 var VERSOES = [
-  { id: "1", nome: "Bangkok", ver: "v1.102.0", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-102-0-release/subway-surfers-1-102-0-android-apk-download/" },
-  { id: "2", nome: "Zurique", ver: "v1.101.0", url: "https://www.apkmirror.com/apk/sybo-games-2/subwaysurfers/subwaysurfers-1-101-0-release/subway-surfers-1-101-0-android-apk-download/" },
-  { id: "3", nome: "São Francisco", ver: "v1.100.0", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-100-0-release/subway-surfers-1-100-0-android-apk-download/" },
-  { id: "4", nome: "Veneza", ver: "v1.99.0", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-99-0-release/subway-surfers-1-99-0-android-apk-download/" },
-  { id: "5", nome: "Atlanta", ver: "v1.98.0", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-98-0-release/subway-surfers-1-98-0-android-apk-download/" },
-  { id: "6", nome: "Londres", ver: "v1.96.1", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-96-1-release/subway-surfers-1-96-1-android-apk-download/" },
-  { id: "7", nome: "Buenos Aires", ver: "v1.86.0", url: "https://www.apkmirror.com/apk/sybo-games/subwaysurfers/subwaysurfers-1-86-0-release/subway-surfers-1-86-0-android-apk-download/" }
+  { id: "1", nome: "Bangkok", ver: "v1.102.0", embedUrl: "" },
+  { id: "2", nome: "Zurique", ver: "v1.101.0", embedUrl: "" },
+  { id: "3", nome: "São Francisco", ver: "v1.100.0", embedUrl: "" },
+  { id: "4", nome: "Veneza", ver: "v1.99.0", embedUrl: "" },
+  { id: "5", nome: "Atlanta", ver: "v1.98.0", embedUrl: "" },
+  { id: "6", nome: "Londres", ver: "v1.96.1", embedUrl: "" },
+  { id: "7", nome: "Buenos Aires", ver: "v1.86.0", embedUrl: "" }
 ];
 
 var OVERLAYS = [
@@ -391,23 +430,37 @@ function obterVersaoAtual() {
   return VERSOES[0];
 }
 
-function jogarVersao(url) {
+function jogarVersao(id) {
+  var v = null;
+  for (var i = 0; i < VERSOES.length; i++) {
+    if (VERSOES[i].id === id) v = VERSOES[i];
+  }
+  if (!v) v = obterVersaoAtual();
+  var stage = document.getElementById("gameStage");
+  var frame = document.getElementById("gameFrame");
+  var title = document.getElementById("gameStageTitle");
   var toast = document.getElementById("detalheToast");
-  if (toast) toast.textContent = "Abrindo Subway Surfers ou link da versão...";
-  var caiuNoLink = false;
-  var start = Date.now();
-  window.location.href = "subwaysurfers://";
-  setTimeout(function () {
-    if (!caiuNoLink && !document.hidden && Date.now() - start >= 800) {
-      caiuNoLink = true;
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-  }, 900);
+
+  if (!v.embedUrl) {
+    if (toast) toast.textContent = "Adicione o link web (embedUrl) dessa versão no código para rodar dentro do hub.";
+    return;
+  }
+
+  title.textContent = v.nome + " (" + v.ver + ") — no saakihub";
+  frame.src = v.embedUrl;
+  stage.classList.add("open");
+}
+
+function fecharJogo() {
+  var stage = document.getElementById("gameStage");
+  var frame = document.getElementById("gameFrame");
+  frame.src = "";
+  stage.classList.remove("open");
 }
 
 function jogarAtual() {
   var atual = obterVersaoAtual();
-  if (atual) jogarVersao(atual.url);
+  if (atual) jogarVersao(atual.id);
 }
 
 function desenharVersoes() {
@@ -420,7 +473,7 @@ function desenharVersoes() {
       var sel = (v.id === versaoSelecionada) ? " selected" : "";
       html += '<div class="version-item' + sel + '" onclick="escolherVersao(\'' + v.id + '\')">' +
         '<div><strong>' + v.nome + '</strong> <span class="muted">' + v.ver + '</span></div>' +
-        '<button type="button" class="btn btn-red btn-sm" onclick="event.stopPropagation(); jogarVersao(\'' + v.url + '\')">▶ Jogar</button>' +
+        '<button type="button" class="btn btn-red btn-sm" onclick="event.stopPropagation(); jogarVersao(\'' + v.id + '\')">▶ Jogar</button>' +
       '</div>';
     }
   }
@@ -430,11 +483,10 @@ function desenharVersoes() {
   var det = document.getElementById("detalheVersao");
   if (atual) {
     det.innerHTML = '<h3>' + atual.nome + ' (' + atual.ver + ')</h3>' +
-      '<p>Aperte Jogar para entrar ou Abrir Link para ir direto à página da versão.</p>' +
-      '<div class="field"><input type="text" readonly value="' + atual.url + '" /></div>' +
+      '<p>Roda direto no player embutido dentro do próprio site.</p>' +
+      '<div class="field"><label>URL Web Embutida</label><input type="text" readonly value="' + (atual.embedUrl || "(nenhum link web definido)") + '" /></div>' +
       '<div class="row-actions">' +
-        '<button type="button" class="btn btn-red btn-sm" onclick="jogarVersao(\'' + atual.url + '\')">▶ Jogar</button>' +
-        '<a class="btn btn-sm" href="' + atual.url + '" target="_blank" rel="noopener noreferrer">Abrir Link</a>' +
+        '<button type="button" class="btn btn-red btn-sm" onclick="jogarVersao(\'' + atual.id + '\')">▶ Jogar no Hub</button>' +
       '</div>' +
       '<div class="toast" id="detalheToast"></div>';
   }
@@ -578,16 +630,4 @@ function pollGamepad() {
     if (abaAtual === "subwaysurfers" && up && !padPrev.up) moverVersao(-1);
     if (abaAtual === "subwaysurfers" && down && !padPrev.down) moverVersao(1);
     if (aBtn && !padPrev.aBtn) jogarAtual();
-    padPrev = { up: up, down: down, left: left, right: right, aBtn: aBtn, lb: lb, rb: rb };
-  }
-  requestAnimationFrame(pollGamepad);
-}
-requestAnimationFrame(pollGamepad);
-
-desenharVersoes();
-desenharOverlays();
-desenharRuns();
-</script>
-</body>
-  </html>
-      
+    padPrev = { up: up, down: down, left: left, right: r
